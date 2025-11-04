@@ -185,7 +185,6 @@ pnpm start  # 启动生产服务器
 
 - **[README.md](./README.md)** - 完整项目文档和功能说明
 - **[VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md)** - Vercel 部署完整指南
-- **[WECHAT_ARTICLE_GUIDE.md](./WECHAT_ARTICLE_GUIDE.md)** - 微信公众号文章保存说明
 
 ---
 

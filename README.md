@@ -185,8 +185,7 @@ reeder-rss-reader/
 ├── components.json              # Shadcn/UI 配置
 ├── README.md                    # 本文件（项目文档）
 ├── QUICKSTART.md                # 5分钟快速上手指南
-├── VERCEL_DEPLOYMENT.md         # Vercel 部署完整指南
-└── WECHAT_ARTICLE_GUIDE.md      # 微信公众号文章保存说明
+└── VERCEL_DEPLOYMENT.md         # Vercel 部署完整指南
 ```
 
 ## 使用指南
@@ -301,20 +300,6 @@ reeder-rss-reader/
 - 定期导出重要文章的原始链接作为备份
 - 隐私模式下的数据不会持久化
 - 建议使用常规浏览器窗口而非隐私模式
-
-### 特殊网站支持
-
-#### 微信公众号文章
-微信文章（mp.weixin.qq.com）由于反爬虫机制，可能无法直接保存。
-
-**解决方案**：
-1. 使用 RSS 订阅公众号（推荐）
-   - WeRSS: https://werss.app
-   - RSSHub: https://rsshub.app/wechat/mp/account/公众号ID
-2. 手动复制粘贴文章内容
-3. 在微信中打开后使用浏览器扩展保存
-
-详见：[WECHAT_ARTICLE_GUIDE.md](./WECHAT_ARTICLE_GUIDE.md)
 
 ## 开发说明
 
@@ -436,14 +421,6 @@ pnpm start  # 启动生产服务器
 
 详见：[VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md)
 
-### Q: 微信公众号文章保存失败？
-A: 微信有严格的反爬虫机制，直接保存可能失败。建议：
-1. 使用 RSS 订阅公众号（推荐）
-2. 手动复制内容
-3. 使用浏览器扩展
-
-详见：[WECHAT_ARTICLE_GUIDE.md](./WECHAT_ARTICLE_GUIDE.md)
-
 ### Q: 某些网站的文章无法保存？
 A: 部分网站有以下限制：
 - 反爬虫保护（如微信、知乎）
@@ -460,7 +437,6 @@ A: 部分网站有以下限制：
 
 - **[QUICKSTART.md](./QUICKSTART.md)** - 5分钟快速上手指南
 - **[VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md)** - Vercel 部署完整指南
-- **[WECHAT_ARTICLE_GUIDE.md](./WECHAT_ARTICLE_GUIDE.md)** - 微信公众号文章保存说明
 
 ## 🔗 技术参考
 
