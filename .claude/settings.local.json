@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm add:*)",
+      "Bash(pnpm run build)",
+      "Bash(npm run build)",
+      "Bash(taskkill:*)",
+      "Bash(nul)",
+      "WebFetch(domain:mp.weixin.qq.com)",
+      "Bash(Get-ChildItem -Path . -Recurse -Force -Filter \"nul\" -ErrorAction SilentlyContinue)",
+      "Bash(Select-Object FullName)",
+      "Bash(cat:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
