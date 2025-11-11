@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import {
   Dialog,
   DialogContent,
@@ -19,12 +19,17 @@ import { useFeed } from "@/hooks/use-feed"
 import { toast } from "sonner"
 
 export function AddContentDialog() {
+  const [mounted, setMounted] = useState(false)
   const [open, setOpen] = useState(false)
   const [articleUrl, setArticleUrl] = useState("")
   const [feedUrl, setFeedUrl] = useState("")
 
   const { fetchArticleFromUrl, loading: articleLoading } = useArticle()
   const { addFeed, loading: feedLoading } = useFeed()
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const handleAddArticle = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -62,6 +67,16 @@ export function AddContentDialog() {
     } else {
       toast.error("Failed to add feed. Please check the URL and try again.")
     }
+  }
+
+  // Prevent hydration mismatch by only rendering after mount
+  if (!mounted) {
+    return (
+      <Button size="sm" className="gap-2" disabled>
+        <Plus className="h-4 w-4" />
+        Add Content
+      </Button>
+    )
   }
 
   return (

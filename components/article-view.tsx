@@ -2,6 +2,8 @@
 
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+import { VisuallyHidden } from "@/components/ui/visually-hidden"
 import { Star, Share2, Bookmark, ExternalLink, Trash2 } from "lucide-react"
 import { useArticle } from "@/hooks/use-article"
 import { formatDistanceToNow } from "date-fns"
@@ -18,6 +20,7 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
   const { articles, toggleStar, toggleRead, saveForLater, deleteArticle } = useArticle()
   const [imageLoaded, setImageLoaded] = useState(false)
   const [imageError, setImageError] = useState(false)
+  const [previewImage, setPreviewImage] = useState<string | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
 
   const article = articles.find(a => a.id === articleId)
@@ -73,13 +76,27 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
           console.warn('Image failed to load:', img.src)
         }
 
+        // 点击图片放大预览
+        const handleClick = (e: Event) => {
+          e.preventDefault()
+          const imgSrc = img.getAttribute('src')
+          if (imgSrc && !img.classList.contains('image-error')) {
+            setPreviewImage(imgSrc)
+          }
+        }
+
         // 移除旧的事件监听器
         img.removeEventListener('load', handleLoad)
         img.removeEventListener('error', handleError)
+        img.removeEventListener('click', handleClick as EventListener)
 
         // 添加新的事件监听器
         img.addEventListener('load', handleLoad, { once: true })
         img.addEventListener('error', handleError, { once: true })
+        img.addEventListener('click', handleClick as EventListener)
+
+        // 添加可点击样式
+        img.style.cursor = 'pointer'
 
         // 设置懒加载
         if (!img.loading) {
@@ -170,22 +187,22 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
   }
 
   return (
-    <div className="h-full flex">
+    <div className="h-full flex overflow-hidden">
       <ScrollArea className="flex-1">
-        <article className="max-w-3xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 md:py-12">
+        <article className="max-w-3xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 md:py-12 overflow-hidden">
         {/* Article Header */}
         <div className="mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4 text-balance leading-tight text-foreground">{article.title}</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4 text-balance leading-tight text-foreground break-words hyphens-auto">{article.title}</h1>
           <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm text-muted-foreground mb-4 sm:mb-6 flex-wrap">
             {article.author && (
               <>
-                <span className="font-medium text-foreground">{article.author}</span>
+                <span className="font-medium text-foreground break-words">{article.author}</span>
                 <span>·</span>
               </>
             )}
-            <span>{formatDate(article.publishedAt)}</span>
+            <span className="whitespace-nowrap">{formatDate(article.publishedAt)}</span>
             <span>·</span>
-            <span className="truncate max-w-[150px] sm:max-w-none">{article.source}</span>
+            <span className="break-words max-w-[200px] sm:max-w-none">{article.source}</span>
           </div>
 
           {/* Action Buttons */}
@@ -240,17 +257,31 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
         {/* Article Content */}
         <div
           ref={contentRef}
-          className="prose prose-neutral dark:prose-invert max-w-none prose-sm sm:prose-base"
+          className="prose prose-neutral dark:prose-invert max-w-none prose-sm sm:prose-base overflow-hidden"
           dangerouslySetInnerHTML={{ __html: article.htmlContent || article.content }}
           style={{
             fontSize: "16px",
             lineHeight: "1.7",
+            wordWrap: "break-word",
+            overflowWrap: "break-word",
+            wordBreak: "break-word",
+            maxWidth: "100%",
           }}
         />
 
         <style jsx global>{`
+          /* 全局文字换行优化 */
+          .prose * {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            max-width: 100%;
+          }
+
+          /* 标题优化 */
           .prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
             scroll-margin-top: 2rem;
+            word-break: break-word;
+            hyphens: auto;
           }
           .prose h2 {
             font-size: 1.25rem;
@@ -258,12 +289,14 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
             margin-top: 1.5rem;
             margin-bottom: 0.75rem;
             color: var(--color-foreground);
+            line-height: 1.4;
           }
           @media (min-width: 640px) {
             .prose h2 {
               font-size: 1.5rem;
               margin-top: 2rem;
               margin-bottom: 1rem;
+              line-height: 1.3;
             }
           }
           .prose h3 {
@@ -272,18 +305,24 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
             margin-top: 1.25rem;
             margin-bottom: 0.5rem;
             color: var(--color-foreground);
+            line-height: 1.4;
           }
           @media (min-width: 640px) {
             .prose h3 {
               font-size: 1.25rem;
               margin-top: 1.5rem;
               margin-bottom: 0.75rem;
+              line-height: 1.3;
             }
           }
+
+          /* 段落优化 */
           .prose p {
             margin-bottom: 1rem;
             color: var(--color-foreground);
             line-height: 1.8;
+            word-break: break-word;
+            hyphens: auto;
           }
           @media (min-width: 640px) {
             .prose p {
@@ -310,23 +349,49 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
           .prose li {
             margin-bottom: 0.5rem;
             color: var(--color-foreground);
+            word-break: break-word;
+            hyphens: auto;
           }
+
+          /* 链接优化 - 防止长 URL 溢出 */
           .prose a {
             color: var(--color-primary);
             text-decoration: underline;
-            word-break: break-word;
+            word-break: break-all;
+            overflow-wrap: break-word;
+            hyphens: auto;
           }
-          /* 图片样式 */
+
+          /* 强制文本元素换行 */
+          .prose strong, .prose em, .prose code {
+            word-break: break-word;
+            overflow-wrap: break-word;
+          }
+          /* 图片样式 - 移动端优化 */
           .prose img {
             border-radius: 0.5rem;
-            margin: 1rem 0;
+            margin: 1rem auto;
             max-width: 100%;
+            width: 100%;
             height: auto;
             transition: opacity 0.3s ease;
+            display: block;
+            cursor: pointer;
+            object-fit: contain;
           }
           @media (min-width: 640px) {
             .prose img {
-              margin: 1.5rem 0;
+              margin: 1.5rem auto;
+              width: auto;
+              max-width: 100%;
+            }
+          }
+
+          /* 移动端图片容器 */
+          @media (max-width: 639px) {
+            .prose img {
+              max-height: 300px;
+              object-fit: cover;
             }
           }
 
@@ -374,9 +439,13 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
             padding: 1rem;
             margin: 1.5rem 0;
             overflow-x: auto;
+            overflow-y: hidden;
             font-size: 0.875rem;
             line-height: 1.6;
             position: relative;
+            max-width: 100%;
+            white-space: pre;
+            word-wrap: normal;
           }
           @media (min-width: 640px) {
             .prose pre {
@@ -385,6 +454,16 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
               font-size: 0.9rem;
               line-height: 1.7;
             }
+          }
+
+          /* 行内代码优化 */
+          .prose code:not(pre code) {
+            background: hsl(var(--muted) / 0.5);
+            padding: 0.2em 0.4em;
+            border-radius: 0.25rem;
+            font-size: 0.875em;
+            word-break: break-word;
+            white-space: pre-wrap;
           }
 
           /* 改进代码块滚动条样式 */
@@ -437,6 +516,8 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
             margin: 1rem 0;
             font-style: italic;
             color: hsl(var(--muted-foreground));
+            word-break: break-word;
+            overflow-wrap: break-word;
           }
           @media (min-width: 640px) {
             .prose blockquote {
@@ -446,7 +527,13 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
             }
           }
 
-          /* Table styles */
+          /* Blockquote 内的段落 */
+          .prose blockquote p {
+            word-break: break-word;
+            overflow-wrap: break-word;
+          }
+
+          /* Table styles - 移动端优化 */
           .prose table {
             width: 100%;
             border-collapse: collapse;
@@ -456,6 +543,7 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
             overflow-x: auto;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
             border-radius: 0.5rem;
+            max-width: 100%;
           }
           @media (min-width: 640px) {
             .prose table {
@@ -464,14 +552,20 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
               display: table;
             }
           }
+
+          /* 表格单元格优化 */
           .prose th, .prose td {
             border: 1px solid hsl(var(--border));
             padding: 0.5rem 0.75rem;
             text-align: left;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            min-width: 80px;
           }
           @media (min-width: 640px) {
             .prose th, .prose td {
               padding: 0.75rem 1rem;
+              min-width: auto;
             }
           }
           .prose th {
@@ -521,6 +615,26 @@ export function ArticleView({ articleId, onArticleDeleted }: ArticleViewProps) {
 
     {/* Table of Contents */}
     <ArticleToc contentRef={contentRef} />
+
+    {/* Image Preview Dialog */}
+    <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
+      <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 overflow-hidden">
+        <VisuallyHidden>
+          <DialogTitle>Image Preview</DialogTitle>
+        </VisuallyHidden>
+        {previewImage && (
+          <div className="relative w-full h-full flex items-center justify-center bg-black/90">
+            <img
+              src={previewImage}
+              alt="Preview"
+              className="max-w-full max-h-[95vh] object-contain"
+              onClick={() => setPreviewImage(null)}
+              style={{ cursor: 'zoom-out' }}
+            />
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
     </div>
   )
 }
